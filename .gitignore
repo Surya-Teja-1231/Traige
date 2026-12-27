@@ -1,0 +1,25 @@
+# Python environment
+venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Lambda dependencies copied locally
+package/
+bin/
+dotenv/
+fitz/
+pymupdf/
+pymupdf-*.dist-info/
+python_dotenv-*.dist-info/
+
+# Generated files
+output/
+documents/
+lambda-deployment.zip
+
+# IDE
+.vscode/
+.DS_Store
