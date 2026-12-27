@@ -18,22 +18,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout GitHub repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Configure AWS credentials using OIDC
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: us-east-1
 
-      # 3. Verify Docker
+      - name: Set up QEMU for ARM64
+        uses: docker/setup-qemu-action@v3
+
       - name: Verify Docker
         run: docker --version
 
-      # 4. Build ARM64-compatible Lambda dependencies
       - name: Build Lambda dependencies
         run: |
           mkdir -p package
@@ -45,37 +44,30 @@ jobs:
             public.ecr.aws/lambda/python:3.12 \
             -c "pip install -r requirements.txt -t package/"
 
-      # 5. Copy application source files
       - name: Prepare Lambda application
         run: |
           cp lambda_function.py package/
           cp -r src package/
 
-      # 6. Create deployment ZIP
       - name: Create Lambda deployment ZIP
         run: |
           cd package
           zip -r ../lambda-deployment.zip .
 
-      # 7. Display deployment package size
       - name: Check deployment package
-        run: |
-          ls -lh lambda-deployment.zip
+        run: ls -lh lambda-deployment.zip
 
-      # 8. Deploy to AWS Lambda
       - name: Deploy Lambda function
         run: |
           aws lambda update-function-code \
             --function-name Insurance-Document-Processor \
             --zip-file fileb://lambda-deployment.zip
 
-      # 9. Wait until deployment completes
       - name: Wait for Lambda update
         run: |
           aws lambda wait function-updated \
             --function-name Insurance-Document-Processor
 
-      # 10. Verify deployment
       - name: Verify Lambda deployment
         run: |
           aws lambda get-function-configuration \
